@@ -21,6 +21,8 @@ import { getLocationsForRole, getDefaultLocationForRole } from "../utils/locatio
 import VettedLabelSelect from "./VettedLabelSelect.jsx";
 import LiveAudioCapture from "./LiveAudioCapture.jsx";
 import LanguageFeatureStrip from "./LanguageFeatureStrip.jsx";
+import TimedTranscript from "./TimedTranscript.jsx";
+import { formatDurationMinSec } from "../utils/timedSegments.js";
 import useAudioRecorder, {
   MAX_FILE_BYTES,
   fileFromRecordingBlob,
@@ -170,7 +172,7 @@ export default function ActivityRecordingForm({
     const file = event.target.files?.[0];
     if (!file) return;
     if (file.size > MAX_FILE_BYTES) {
-      toast.error("File must be 25MB or smaller");
+      toast.error("File must be 100MB or smaller");
       return;
     }
     recorder.clear();
@@ -253,6 +255,7 @@ export default function ActivityRecordingForm({
       const res = await axios.post("/api/whisper/activity", formData, {
         headers: { "Content-Type": "multipart/form-data" },
         signal: abortControllerRef.current.signal,
+        timeout: 35 * 60 * 1000,
       });
       setReviewState({
         transcript: res.data.transcript || "",
@@ -341,15 +344,21 @@ export default function ActivityRecordingForm({
               <span className="label-text font-semibold">Transcribed Text</span>
             </label>
             <div className="bg-base-200 p-3 sm:p-4 rounded-lg border border-base-300 max-h-60 sm:max-h-72 overflow-y-auto">
-              {segments.length > 0 ? (
-                <p className="text-sm sm:text-base whitespace-pre-wrap leading-relaxed">
-                  {highlightRAGSegments(transcript, segments)}
-                </p>
-              ) : (
-                <p className="text-sm sm:text-base whitespace-pre-wrap leading-relaxed">
-                  {transcript || <em>(empty transcript)</em>}
-                </p>
-              )}
+              <TimedTranscript
+                segments={assessment?.timedSegments}
+                ragSegments={segments}
+                fallback={
+                  segments.length > 0 ? (
+                    <p className="text-sm sm:text-base whitespace-pre-wrap leading-relaxed">
+                      {highlightRAGSegments(transcript, segments)}
+                    </p>
+                  ) : (
+                    <p className="text-sm sm:text-base whitespace-pre-wrap leading-relaxed">
+                      {transcript || <em>(empty transcript)</em>}
+                    </p>
+                  )
+                }
+              />
             </div>
           </div>
           {assessment && (
@@ -364,9 +373,7 @@ export default function ActivityRecordingForm({
                   <span>
                     <span className="font-medium">Audio length:</span>{" "}
                     {assessment.durationSeconds != null
-                      ? `${Math.floor(assessment.durationSeconds / 60)} min ${Math.round(
-                          assessment.durationSeconds % 60
-                        )} sec`
+                      ? formatDurationMinSec(assessment.durationSeconds)
                       : "—"}
                   </span>
                   {assessment.wordCount != null && (

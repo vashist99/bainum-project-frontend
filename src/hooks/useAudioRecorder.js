@@ -7,7 +7,7 @@ import {
     advanceReminder,
 } from "../utils/recordingReminder.js";
 
-export const MAX_FILE_BYTES = 25 * 1024 * 1024;
+export const MAX_FILE_BYTES = 100 * 1024 * 1024;
 
 export function formatElapsed(ms) {
     const totalSec = Math.floor(ms / 1000);
@@ -45,7 +45,7 @@ export function fileFromRecordingBlob(blob, mimeType) {
 
 /**
  * In-browser mic capture shared by parent home recording and teacher
- * classroom recording. Caps at 60 minutes / 25MB.
+ * classroom recording. Caps at 60 minutes / 100MB.
  */
 export default function useAudioRecorder() {
     const [recording, setRecording] = useState(false);
@@ -120,7 +120,7 @@ export default function useAudioRecorder() {
                 const type = recorder.mimeType || mimeType || "audio/webm";
                 const blob = new Blob(recorderChunksRef.current, { type });
                 if (blob.size > MAX_FILE_BYTES) {
-                    toast.error("Recording exceeded 25MB; please record a shorter clip.");
+                    toast.error("Recording exceeded 100MB; please record a shorter clip.");
                 } else {
                     setAudioBlob(blob);
                     setAudioBlobMime(type);

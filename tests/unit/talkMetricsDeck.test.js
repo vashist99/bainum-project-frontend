@@ -27,6 +27,7 @@ const HELP_KEYS = [
     "metric.sessionStrip",
     "metric.differentWords",
     "metric.whyHow",
+    "metric.whatWhenWhere",
     "metric.ideas",
     "metric.wordsPerIdea",
     "metric.wordVariety",
@@ -48,15 +49,17 @@ function row(overrides) {
         categoryWordCount: { science: 16, social: 4, literature: 8, language: 2 },
         languageFeatures: {
             uniqueWordCount: 10,
-            whQuestionCount: 2,
+            whyHowQuestionCount: 2,
+            whatWhenWhereQuestionCount: 4,
+            whQuestionCount: 6,
             utteranceCount: 4,
             meanUtteranceLength: 5,
         },
         categoryLanguageFeatures: {
-            science: { utteranceCount: 1, uniqueWordCount: 4, whQuestionCount: 1, meanUtteranceLength: 4 },
-            social: { utteranceCount: 0, uniqueWordCount: 0, whQuestionCount: 0, meanUtteranceLength: null },
-            language: { utteranceCount: 0, uniqueWordCount: 0, whQuestionCount: 0, meanUtteranceLength: null },
-            literature: { utteranceCount: 1, uniqueWordCount: 3, whQuestionCount: 1, meanUtteranceLength: 6 },
+            science: { utteranceCount: 1, uniqueWordCount: 4, whyHowQuestionCount: 1, whatWhenWhereQuestionCount: 2, whQuestionCount: 3, meanUtteranceLength: 4 },
+            social: { utteranceCount: 0, uniqueWordCount: 0, whyHowQuestionCount: 0, whatWhenWhereQuestionCount: 0, whQuestionCount: 0, meanUtteranceLength: null },
+            language: { utteranceCount: 0, uniqueWordCount: 0, whyHowQuestionCount: 0, whatWhenWhereQuestionCount: 0, whQuestionCount: 0, meanUtteranceLength: null },
+            literature: { utteranceCount: 1, uniqueWordCount: 3, whyHowQuestionCount: 1, whatWhenWhereQuestionCount: 2, whQuestionCount: 3, meanUtteranceLength: 6 },
         },
         ...overrides,
     };
@@ -201,11 +204,17 @@ describe("Talk metrics deck date range", () => {
         assert.match(html, /lesson recordings/);
         assert.match(html, /Alphabet vs knowledge/);
         assert.match(html, /Everyday moments/);
+        assert.match(html, /Why\/how questions per minute/);
+        assert.match(html, /What\/when\/where questions per minute/);
+        assert.match(html, /Why\/how q \/ min/);
+        assert.match(html, /What\/when\/where q \/ min/);
     });
 
     test("Dot Matrix and the dials do not use the category legend", () => {
         const dot = renderToStaticMarkup(React.createElement(TalkMetricsDeck, {
             assessments: DECK_ROWS,
+            initialStart: "2026-10-01",
+            initialEnd: "2026-10-04",
             initialView: "dotmatrix",
             role: "teacher",
         }));

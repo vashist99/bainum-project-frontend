@@ -18,6 +18,9 @@ function render(assessments) {
     );
 }
 
+const now = new Date();
+const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
 describe("TeacherClassroomTalkSections", () => {
     test("lists two classrooms and an unscoped recording in one transcript list", () => {
         const html = render([
@@ -25,20 +28,20 @@ describe("TeacherClassroomTalkSections", () => {
                 _id: "sun",
                 classroomId: "room-sun",
                 classroomName: "Sunflowers",
-                date: "2026-10-02",
+                date: `${currentMonth}-02`,
                 transcript: "Sun talk",
             },
             {
                 _id: "bug",
                 classroomId: "room-bug",
                 classroomName: "Butterflies",
-                date: "2026-10-03",
+                date: `${currentMonth}-03`,
                 transcript: "Bug talk",
             },
             {
                 _id: "loose",
                 classroomId: null,
-                date: "2026-10-04",
+                date: `${currentMonth}-04`,
                 transcript: "Legacy talk",
             },
         ]);

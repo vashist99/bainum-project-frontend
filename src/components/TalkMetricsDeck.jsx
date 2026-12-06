@@ -14,13 +14,14 @@ import {
 
 const METRIC_LABELS = {
     wpm: "Words per minute",
-    wh: "Why/how questions per minute",
+    whyHow: "Why/how questions per minute",
+    whatWhenWhere: "What/when/where questions per minute",
     different: "Different words per minute",
     ideas: "Words per idea",
 };
 
-const SCHOOL_METRICS = ["wpm", "wh", "different", "ideas"];
-const HOME_METRICS = ["wpm", "wh", "different"];
+const SCHOOL_METRICS = ["wpm", "whyHow", "whatWhenWhere", "different", "ideas"];
+const HOME_METRICS = ["wpm", "whyHow", "whatWhenWhere", "different"];
 
 function percent(value) {
     if (value == null) return "—";
@@ -47,8 +48,10 @@ function weekChartPoints(recordings, start, end, metric) {
                 values[category] = null;
             } else if (metric === "ideas") {
                 values[category] = weightedWordsPerIdea(group, category);
-            } else if (metric === "wh") {
-                values[category] = weightedPerMinute(group, (row) => row?.categoryLanguageFeatures?.[category]?.whQuestionCount);
+            } else if (metric === "whyHow" || metric === "wh") {
+                values[category] = weightedPerMinute(group, (row) => row?.categoryLanguageFeatures?.[category]?.whyHowQuestionCount);
+            } else if (metric === "whatWhenWhere") {
+                values[category] = weightedPerMinute(group, (row) => row?.categoryLanguageFeatures?.[category]?.whatWhenWhereQuestionCount);
             } else {
                 values[category] = weightedPerMinute(group, (row) => row?.categoryLanguageFeatures?.[category]?.uniqueWordCount);
             }
@@ -109,7 +112,15 @@ export default function TalkMetricsDeck({
         setStart(next.start);
         setEnd(next.end);
     };
-    const highlight = metric === "wpm" ? "avgWpm" : metric === "wh" ? "whyHow" : metric === "different" ? "differentWords" : "wordsPerIdea";
+    const highlight = metric === "wpm"
+        ? "avgWpm"
+        : (metric === "whyHow" || metric === "wh")
+            ? "whyHow"
+            : metric === "whatWhenWhere"
+                ? "whatWhenWhere"
+                : metric === "different"
+                    ? "differentWords"
+                    : "wordsPerIdea";
     const topWhy = Math.max(...model.activity.map((row) => row.whyHow ?? -1));
     const reading = model.activity.find((row) => row.bucket === "Books and literacy");
     const meals = model.activity.find((row) => row.bucket === "Meals");
@@ -183,6 +194,7 @@ export default function TalkMetricsDeck({
                                         <th className="sticky left-0 z-10 bg-base-100 whitespace-nowrap">Category</th>
                                         <th className={`text-right whitespace-nowrap ${highlight === "avgWpm" ? "bg-warning/15" : ""}`}>Avg WPM</th>
                                         <th className={`text-right whitespace-nowrap ${highlight === "whyHow" ? "bg-warning/15" : ""}`}>Why/how q / min</th>
+                                        <th className={`text-right whitespace-nowrap ${highlight === "whatWhenWhere" ? "bg-warning/15" : ""}`}>What/when/where q / min</th>
                                         <th className={`text-right whitespace-nowrap ${highlight === "differentWords" ? "bg-warning/15" : ""}`}>Different words / min</th>
                                         {context !== "home" && <th className={`text-right whitespace-nowrap ${highlight === "wordsPerIdea" ? "bg-warning/15" : ""}`}>Words per idea</th>}
                                     </tr>
@@ -193,6 +205,7 @@ export default function TalkMetricsDeck({
                                             <td className="sticky left-0 z-10 bg-base-100 whitespace-nowrap"><span className="inline-block w-2.5 h-2.5 rounded-full mr-2 align-middle" style={{ background: row.color }} />{row.label}</td>
                                             <td className={`text-right tabular-nums ${highlight === "avgWpm" ? "bg-warning/15" : ""}`}>{showNumber(row.avgWpm)}</td>
                                             <td className={`text-right tabular-nums ${highlight === "whyHow" ? "bg-warning/15" : ""}`}>{showNumber(row.whyHow)}</td>
+                                            <td className={`text-right tabular-nums ${highlight === "whatWhenWhere" ? "bg-warning/15" : ""}`}>{showNumber(row.whatWhenWhere)}</td>
                                             <td className={`text-right tabular-nums ${highlight === "differentWords" ? "bg-warning/15" : ""}`}>{showNumber(row.differentWords)}</td>
                                             {context !== "home" && <td className={`text-right tabular-nums ${highlight === "wordsPerIdea" ? "bg-warning/15" : ""}`}>{showNumber(row.wordsPerIdea)}</td>}
                                         </tr>
@@ -206,7 +219,7 @@ export default function TalkMetricsDeck({
                         <div className="card-body p-4 sm:p-6 gap-3">
                             <h3 className="font-semibold flex items-center gap-1"><span>{context === "home" ? "Talk by activity at home" : "Talk by activity"}</span> <InfoTip helpKey="metric.talkByActivity" /></h3>
                             <div className="overflow-x-auto max-w-full min-w-0">
-                            <table className="table table-sm w-full min-w-[42rem]">
+                            <table className="table table-sm w-full min-w-[48rem]">
                                 <thead>
                                     <tr>
                                         <th className="sticky left-0 z-10 bg-base-100 whitespace-nowrap">Activity</th>
@@ -215,6 +228,7 @@ export default function TalkMetricsDeck({
                                         {context !== "home" && <th className="text-right whitespace-nowrap">Avg WPM</th>}
                                         <th className="text-right whitespace-nowrap">Different words / min</th>
                                         <th className="text-right whitespace-nowrap">Why/how q / min</th>
+                                        <th className="text-right whitespace-nowrap">What/when/where q / min</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -232,6 +246,7 @@ export default function TalkMetricsDeck({
                                             {context !== "home" && <td className={`text-right tabular-nums ${tint}`}>{showNumber(row.avgWpm)}</td>}
                                             <td className={`text-right tabular-nums ${tint}`}>{showNumber(row.differentWords)}</td>
                                             <td className={`text-right tabular-nums ${tint}`}>{showNumber(row.whyHow)}</td>
+                                            <td className={`text-right tabular-nums ${tint}`}>{showNumber(row.whatWhenWhere)}</td>
                                         </tr>
                                         );
                                     })}
@@ -263,6 +278,7 @@ export default function TalkMetricsDeck({
                                     <p className="text-sm text-base-content/70">From {model.story.count} read-aloud recordings only</p>
                                     <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
                                         <div><div className="text-xs">Why/how q / min</div><div className="text-lg font-semibold">{showNumber(model.story.whyHow)}</div></div>
+                                        <div><div className="text-xs">What/when/where q / min</div><div className="text-lg font-semibold">{showNumber(model.story.whatWhenWhere)}</div></div>
                                         <div><div className="text-xs">Different words / min</div><div className="text-lg font-semibold">{showNumber(model.story.differentWords)}</div></div>
                                         {context !== "home" && <div><div className="text-xs">Words per idea</div><div className="text-lg font-semibold">{showNumber(model.story.wordsPerIdea)}</div></div>}
                                     </div>
@@ -273,7 +289,7 @@ export default function TalkMetricsDeck({
                             <div className="card bg-base-100 shadow-xl border border-base-300">
                                 <div className="card-body">
                                     <h3 className="font-semibold flex items-center gap-1"><span>Everyday moments</span> <InfoTip helpKey="metric.everyday" /></h3>
-                                    <p className="text-sm">Why/how questions per minute {showNumber(model.everyday.whyHow)}. Different words per minute {showNumber(model.everyday.differentWords)}. {context === "home" ? "Play" : "Lesson and play"} recordings are at {showNumber(model.everyday.comparisonWhyHow)} why/how questions per minute.</p>
+                                    <p className="text-sm">Why/how questions per minute {showNumber(model.everyday.whyHow)}. What/when/where questions per minute {showNumber(model.everyday.whatWhenWhere)}. Different words per minute {showNumber(model.everyday.differentWords)}. {context === "home" ? "Play" : "Lesson and play"} recordings are at {showNumber(model.everyday.comparisonWhyHow)} why/how and {showNumber(model.everyday.comparisonWhatWhenWhere)} what/when/where questions per minute.</p>
                                 </div>
                             </div>
                         )}

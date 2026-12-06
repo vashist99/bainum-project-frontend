@@ -105,7 +105,9 @@ export const HELP_TEXT = Object.freeze({
     "metric.differentWords":
         "How many different words were used. A lot of words with only a few different ones means the same words were repeated.",
     "metric.whyHow":
-        "Questions that start with why, how, what, who, where, when, or which. Yes or no questions are not counted. This is the whole recording.",
+        "Questions that start with why, how, or how come. These invite explanations and longer answers. Yes or no questions are not counted. This is the whole recording.",
+    "metric.whatWhenWhere":
+        "Questions that start with what, when, where, who, or which. These ask about names, places, and facts. Yes or no questions are not counted. This is the whole recording.",
     "metric.ideas":
         "How many sentence-like pieces were in the recording.",
     "metric.wordsPerIdea":
@@ -119,7 +121,7 @@ export const HELP_TEXT = Object.freeze({
     "metric.bigIdeaPhrases":
         "Talk about a kind of thing, such as “a ladybug is” or “triangles have.” This is a rough count.",
     "metric.coachScan":
-        "For the dates you picked: how many recordings, how often why or how questions came up, how many different words per minute, and the activity recorded most. Rooms are not ranked.",
+        "For the dates you picked: how many recordings, how often why or how questions and what, when, or where questions came up, how many different words per minute, and the activity recorded most. Rooms are not ranked.",
 });
 
 /** Look up help copy for a key; returns null for unknown keys. */

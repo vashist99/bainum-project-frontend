@@ -15,6 +15,7 @@ import {
   setObservationHidden,
   mergeObservationPatch,
 } from "../lib/observationApi.js";
+import { formatExportTranscript, hasTranscriptContent } from "../utils/timedSegments.js";
 
 const TeacherDataDetailPage = () => {
   const { username: usernameOrId } = useParams();
@@ -160,7 +161,7 @@ const TeacherDataDetailPage = () => {
     }
   };
 
-  const transcriptsWithContent = assessments.filter((a) => a.transcript?.trim());
+  const transcriptsWithContent = assessments.filter(hasTranscriptContent);
 
   if (loading) {
     return (
@@ -291,7 +292,7 @@ const TeacherDataDetailPage = () => {
                     });
                     const activityLine = a.activity ? `Activity: ${a.activity}\n` : "";
                     const locationLine = a.location ? `Location: ${a.location}\n` : "";
-                    return `=== Transcript from ${dateStr} ===\n${activityLine}${locationLine}${a.uploadedBy ? `Uploaded by: ${a.uploadedBy}\n` : ""}${a.transcript}\n\n`;
+                    return `=== Transcript from ${dateStr} ===\n${activityLine}${locationLine}${a.uploadedBy ? `Uploaded by: ${a.uploadedBy}\n` : ""}${formatExportTranscript(a)}\n\n`;
                   })
                   .join("\n");
                 const blob = new Blob([text], { type: "text/plain" });
@@ -326,6 +327,7 @@ const TeacherDataDetailPage = () => {
               categoryWordCount={assessment.categoryWordCount}
               languageFeatures={assessment.languageFeatures}
               transcript={assessment.transcript}
+              timedSegments={assessment.timedSegments}
               ragSegments={assessment.ragSegments}
               onDelete={() => handleDeleteTeacherAssessment(assessment._id)}
               observationComments={assessment.observationComments}

@@ -187,7 +187,11 @@ export function categorySeriesValue(row, category, metric) {
     const features = featuresOf(row, category);
     if (!features || !features.utteranceCount) return null;
     if (metric === "ideas") return features.meanUtteranceLength ?? null;
-    const count = metric === "wh" ? features.whQuestionCount : features.uniqueWordCount;
+    const count = (metric === "whyHow" || metric === "wh")
+        ? features.whyHowQuestionCount
+        : metric === "whatWhenWhere"
+            ? features.whatWhenWhereQuestionCount
+            : features.uniqueWordCount;
     const mins = minutesOf(row);
     if (mins <= 0 || count == null) return null;
     return count / mins;
@@ -203,7 +207,8 @@ export function talkByContent(rows) {
             return words == null ? null : words;
         })),
         differentWords: round1(weightedPerMinute(rows, (row) => featuresOf(row, category)?.uniqueWordCount)),
-        whyHow: round1(weightedPerMinute(rows, (row) => featuresOf(row, category)?.whQuestionCount)),
+        whyHow: round1(weightedPerMinute(rows, (row) => featuresOf(row, category)?.whyHowQuestionCount)),
+        whatWhenWhere: round1(weightedPerMinute(rows, (row) => featuresOf(row, category)?.whatWhenWhereQuestionCount)),
         wordsPerIdea: round1(weightedWordsPerIdea(rows, category)),
     }));
 }
@@ -224,7 +229,8 @@ export function talkByActivity(rows, context = "school") {
             audioMinutes: round1(audioMinutes),
             avgWpm: round1(weightedPerMinute(group, (row) => row?.wordCount)),
             differentWords: round1(weightedPerMinute(group, (row) => featuresOf(row)?.uniqueWordCount)),
-            whyHow: round1(weightedPerMinute(group, (row) => featuresOf(row)?.whQuestionCount)),
+            whyHow: round1(weightedPerMinute(group, (row) => featuresOf(row)?.whyHowQuestionCount)),
+            whatWhenWhere: round1(weightedPerMinute(group, (row) => featuresOf(row)?.whatWhenWhereQuestionCount)),
             wordsPerIdea: round1(weightedWordsPerIdea(group)),
         });
     }
@@ -250,7 +256,8 @@ export function storyTimeStats(rows, context = "school") {
     if (group.length === 0) return null;
     return {
         count: group.length,
-        whyHow: round1(weightedPerMinute(group, (row) => featuresOf(row)?.whQuestionCount)),
+        whyHow: round1(weightedPerMinute(group, (row) => featuresOf(row)?.whyHowQuestionCount)),
+        whatWhenWhere: round1(weightedPerMinute(group, (row) => featuresOf(row)?.whatWhenWhereQuestionCount)),
         differentWords: round1(weightedPerMinute(group, (row) => featuresOf(row)?.uniqueWordCount)),
         wordsPerIdea: round1(weightedWordsPerIdea(group)),
     };
@@ -264,9 +271,11 @@ export function everydayMoments(rows, context = "school") {
         ? (rows || []).filter((row) => activityBucket(row?.activity, "home") === "Play")
         : (rows || []).filter((row) => isInstructionalBucket(activityBucket(row?.activity, "school")));
     return {
-        whyHow: round1(weightedPerMinute(group, (row) => featuresOf(row)?.whQuestionCount)),
+        whyHow: round1(weightedPerMinute(group, (row) => featuresOf(row)?.whyHowQuestionCount)),
+        whatWhenWhere: round1(weightedPerMinute(group, (row) => featuresOf(row)?.whatWhenWhereQuestionCount)),
         differentWords: round1(weightedPerMinute(group, (row) => featuresOf(row)?.uniqueWordCount)),
-        comparisonWhyHow: round1(weightedPerMinute(comparison, (row) => featuresOf(row)?.whQuestionCount)),
+        comparisonWhyHow: round1(weightedPerMinute(comparison, (row) => featuresOf(row)?.whyHowQuestionCount)),
+        comparisonWhatWhenWhere: round1(weightedPerMinute(comparison, (row) => featuresOf(row)?.whatWhenWhereQuestionCount)),
         comparisonLabel: comparisonBucket || "lesson time",
     };
 }

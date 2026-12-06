@@ -359,12 +359,14 @@ describe("TranscriptRecordCard — RAG highlighting", () => {
 });
 
 describe("TranscriptRecordCard — language feature strip", () => {
-    test("shows the four counts and keeps More detail closed", () => {
+    test("shows separate why/how and what/when/where counts and keeps More detail closed", () => {
         const html = render({
             ...BASE_PROPS,
             languageFeatures: {
                 uniqueWordCount: 12,
-                whQuestionCount: 3,
+                whyHowQuestionCount: 2,
+                whatWhenWhereQuestionCount: 3,
+                whQuestionCount: 5,
                 utteranceCount: 4,
                 meanUtteranceLength: 6.5,
                 varietyRatio: 0.42,
@@ -374,7 +376,8 @@ describe("TranscriptRecordCard — language feature strip", () => {
             },
         });
         assert.match(html, /12 different words/);
-        assert.match(html, /3 why\/how questions/);
+        assert.match(html, /2 why\/how questions/);
+        assert.match(html, /3 what\/when\/where questions/);
         assert.match(html, /4 ideas/);
         assert.match(html, /6.5 words per idea/);
         assert.match(html, /More detail/);
@@ -391,10 +394,57 @@ describe("TranscriptRecordCard — language feature strip", () => {
         const html = render({
             ...BASE_PROPS,
             hideTranscript: true,
-            languageFeatures: { uniqueWordCount: 2, whQuestionCount: 1, utteranceCount: 1, meanUtteranceLength: 4 },
+            languageFeatures: {
+                uniqueWordCount: 2,
+                whyHowQuestionCount: 1,
+                whatWhenWhereQuestionCount: 0,
+                utteranceCount: 1,
+                meanUtteranceLength: 4,
+            },
         });
         assert.match(html, /2 different words/);
+        assert.match(html, /1 why\/how question/);
+        assert.match(html, /0 what\/when\/where questions/);
         assert.doesNotMatch(html, /dinosaur fossil/);
         assert.doesNotMatch(html, /Click to expand transcript/);
+    });
+
+    test("renders Adult and Child speaker badges when timedSegments include speakers", () => {
+        const html = render({
+            ...BASE_PROPS,
+            timedSegments: [
+                { start: 0, end: 1.2, text: "What color is that?", speaker: "adult" },
+                { start: 1.4, end: 2.1, text: "Blue truck!", speaker: "child" },
+            ],
+        });
+        assert.match(html, /data-testid="speaker-badge-adult"/);
+        assert.match(html, /data-testid="speaker-badge-child"/);
+        assert.match(html, /What color is that\?/);
+        assert.match(html, /Blue truck!/);
+    });
+
+    test("highlights RAG spans only on adult turns and never on child turns", () => {
+        const adultTranscript = "Let us observe the dinosaur fossil.";
+        const html = render({
+            ...BASE_PROPS,
+            transcript: adultTranscript,
+            timedSegments: [
+                { start: 0, end: 1.5, text: "Let us observe the dinosaur fossil.", speaker: "adult" },
+                { start: 1.6, end: 2.4, text: "Observe the dinosaur!", speaker: "child" },
+            ],
+            ragSegments: [
+                {
+                    text: "observe the dinosaur",
+                    category: "science",
+                    startIndex: adultTranscript.indexOf("observe the dinosaur"),
+                    endIndex:
+                        adultTranscript.indexOf("observe the dinosaur") +
+                        "observe the dinosaur".length,
+                },
+            ],
+        });
+        const highlightMatches = html.match(/title="Science skills"/g) || [];
+        assert.equal(highlightMatches.length, 1);
+        assert.match(html, /Observe the dinosaur!/);
     });
 });

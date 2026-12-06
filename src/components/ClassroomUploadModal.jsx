@@ -9,6 +9,8 @@ import { getLocationsForRole, getDefaultLocationForRole } from "../utils/locatio
 import VettedLabelSelect from "./VettedLabelSelect.jsx";
 import LiveAudioCapture from "./LiveAudioCapture.jsx";
 import LanguageFeatureStrip from "./LanguageFeatureStrip.jsx";
+import TimedTranscript from "./TimedTranscript.jsx";
+import { formatDurationMinSec } from "../utils/timedSegments.js";
 import useAudioRecorder, {
   MAX_FILE_BYTES,
   fileFromRecordingBlob,
@@ -101,7 +103,7 @@ export default function ClassroomUploadModal({ isAdmin, onSuccess, onClose, pres
     const file = e.target.files[0];
     if (file) {
       if (file.size > MAX_FILE_BYTES) {
-        toast.error("File size must be less than 25MB");
+        toast.error("File size must be less than 100MB");
         return;
       }
       recorder.clear();
@@ -179,6 +181,7 @@ export default function ClassroomUploadModal({ isAdmin, onSuccess, onClose, pres
       const response = await axios.post("/api/whisper/classroom", formData, {
         headers: { "Content-Type": "multipart/form-data" },
         signal: abortControllerRef.current.signal,
+        timeout: 35 * 60 * 1000,
       });
 
       if (response.data.transcript !== undefined && response.data.assessment) {
@@ -248,7 +251,7 @@ export default function ClassroomUploadModal({ isAdmin, onSuccess, onClose, pres
     onClose?.();
   };
 
-  if (showTranscriptModal && pendingTranscript) {
+  if (showTranscriptModal && pendingTranscript !== null) {
     const segments = getSegmentsForHighlighting(pendingTranscript, pendingAssessment?.ragSegments);
     return (
       <div className="modal modal-open">
@@ -275,13 +278,19 @@ export default function ClassroomUploadModal({ isAdmin, onSuccess, onClose, pres
               <span className="label-text font-semibold">Transcribed Text</span>
             </label>
             <div className="bg-base-200 p-3 sm:p-4 rounded-lg border border-base-300 max-h-72 sm:max-h-96 overflow-y-auto">
-              {segments.length > 0 ? (
-                <p className="text-sm sm:text-base whitespace-pre-wrap leading-relaxed">
-                  {highlightRAGSegments(pendingTranscript, segments)}
-                </p>
-              ) : (
-                <p className="text-sm sm:text-base whitespace-pre-wrap leading-relaxed">{pendingTranscript}</p>
-              )}
+              <TimedTranscript
+                segments={pendingAssessment?.timedSegments}
+                ragSegments={segments}
+                fallback={
+                  segments.length > 0 ? (
+                    <p className="text-sm sm:text-base whitespace-pre-wrap leading-relaxed">
+                      {highlightRAGSegments(pendingTranscript, segments)}
+                    </p>
+                  ) : (
+                    <p className="text-sm sm:text-base whitespace-pre-wrap leading-relaxed">{pendingTranscript}</p>
+                  )
+                }
+              />
             </div>
           </div>
           {pendingAssessment && (
@@ -294,7 +303,7 @@ export default function ClassroomUploadModal({ isAdmin, onSuccess, onClose, pres
                   <span>
                     <span className="font-medium">Audio length:</span>{' '}
                     {pendingAssessment.durationSeconds != null
-                      ? `${Math.floor(pendingAssessment.durationSeconds / 60)} min ${Math.round(pendingAssessment.durationSeconds % 60)} sec`
+                      ? formatDurationMinSec(pendingAssessment.durationSeconds)
                       : '—'}
                   </span>
                   {pendingAssessment.wordCount != null && (

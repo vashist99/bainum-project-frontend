@@ -29,6 +29,7 @@ import {
   setObservationHidden,
   mergeObservationPatch,
 } from "../lib/observationApi.js";
+import { formatExportTranscript, hasTranscriptContent } from "../utils/timedSegments.js";
 
 const ChildDataPage = () => {
   const { childId } = useParams();
@@ -853,14 +854,14 @@ const ChildDataPage = () => {
                 </h2>
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                   <div className="text-sm text-base-content/60">
-                    {viewAssessments.filter(a => a.transcript && a.transcript.trim()).length} transcript{viewAssessments.filter(a => a.transcript && a.transcript.trim()).length !== 1 ? 's' : ''} available
+                    {viewAssessments.filter(hasTranscriptContent).length} transcript{viewAssessments.filter(hasTranscriptContent).length !== 1 ? 's' : ''} available
                   </div>
-                  {viewAssessments.filter(a => a.transcript && a.transcript.trim()).length > 0 && (
+                  {viewAssessments.filter(hasTranscriptContent).length > 0 && (
                     <button
                       onClick={() => {
                         // Combine all transcripts into one file
                         const transcriptsWithDates = viewAssessments
-                          .filter(a => a.transcript && a.transcript.trim())
+                          .filter(hasTranscriptContent)
                           .sort(compareAssessmentsNewestFirst)
                           .map((assessment) => {
                             const dateStr = new Date(assessment.date).toLocaleDateString('en-US', {
@@ -872,7 +873,7 @@ const ChildDataPage = () => {
                             });
                             const activityLine = assessment.activity ? `Activity: ${assessment.activity}\n` : '';
                             const locationLine = assessment.location ? `Location: ${assessment.location}\n` : '';
-                            return `=== Transcript from ${dateStr} ===\n${activityLine}${locationLine}${assessment.uploadedBy ? `Uploaded by: ${assessment.uploadedBy}\n` : ''}${assessment.transcript}\n\n`;
+                            return `=== Transcript from ${dateStr} ===\n${activityLine}${locationLine}${assessment.uploadedBy ? `Uploaded by: ${assessment.uploadedBy}\n` : ''}${formatExportTranscript(assessment)}\n\n`;
                           });
                         
                         const allTranscriptsText = transcriptsWithDates.join('\n');
@@ -897,7 +898,7 @@ const ChildDataPage = () => {
                 </div>
               </div>
 
-              {viewAssessments.filter(a => a.transcript && a.transcript.trim()).length === 0 ? (
+              {viewAssessments.filter(hasTranscriptContent).length === 0 ? (
                 <div className="alert alert-info">
                   <FileText className="w-5 h-5" />
                   <span>
@@ -907,7 +908,7 @@ const ChildDataPage = () => {
               ) : (
                 <TranscriptList
                   items={viewAssessments
-                    .filter((a) => a.transcript && a.transcript.trim())
+                    .filter(hasTranscriptContent)
                     .sort(compareAssessmentsNewestFirst)}
                   emptyFilteredMessage="No transcripts in this date range."
                   renderItem={(assessment) => (
@@ -926,13 +927,14 @@ const ChildDataPage = () => {
                       durationSeconds={assessment.durationSeconds}
                       wordCount={
                         assessment.wordCount ??
-                        assessment.transcript.split(/\s+/).filter((w) => w.length > 0).length
+                        (assessment.transcript || "").split(/\s+/).filter((w) => w.length > 0).length
                       }
                       wordsPerMinute={assessment.wordsPerMinute}
                       categoryWPM={assessment.categoryWPM}
                       categoryWordCount={assessment.categoryWordCount}
                       languageFeatures={assessment.languageFeatures}
                       transcript={assessment.transcript}
+                      timedSegments={assessment.timedSegments}
                       ragSegments={assessment.ragSegments}
                       onDelete={
                         isParent()

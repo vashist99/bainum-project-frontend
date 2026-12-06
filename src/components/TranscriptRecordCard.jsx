@@ -11,6 +11,8 @@ import {
 import { previewWriteProps } from "../lib/viewAs.js";
 import InfoTip from "./InfoTip.jsx";
 import LanguageFeatureStrip from "./LanguageFeatureStrip.jsx";
+import TimedTranscript from "./TimedTranscript.jsx";
+import { formatDurationMinSec } from "../utils/timedSegments.js";
 
 /**
  * Per-recording card used by classroom, child, and teacher profile pages.
@@ -29,6 +31,7 @@ export default function TranscriptRecordCard({
     categoryWPM,
     categoryWordCount,
     transcript,
+    timedSegments,
     languageFeatures,
     hideTranscript = false,
     ragSegments,
@@ -181,23 +184,28 @@ export default function TranscriptRecordCard({
             {!hideTranscript && (
             <div className="px-3 sm:px-4 pb-4">
                 <div className="bg-base-100 p-3 sm:p-4 rounded-lg border border-base-300 max-h-64 overflow-y-auto">
-                    {hasRagHighlights ? (
-                        <p className="text-sm whitespace-pre-wrap leading-relaxed break-words">
-                            {highlightRAGSegments(transcript, segments)}
-                        </p>
-                    ) : (
-                        <p className="text-sm whitespace-pre-wrap leading-relaxed break-words">
-                            {transcript}
-                        </p>
-                    )}
+                    <TimedTranscript
+                        segments={timedSegments}
+                        ragSegments={segments}
+                        fallback={
+                            hasRagHighlights ? (
+                                <p className="text-sm whitespace-pre-wrap leading-relaxed break-words">
+                                    {highlightRAGSegments(transcript, segments)}
+                                </p>
+                            ) : (
+                                <p className="text-sm whitespace-pre-wrap leading-relaxed break-words">
+                                    {transcript}
+                                </p>
+                            )
+                        }
+                    />
                 </div>
 
                 <div className="mt-3 space-y-2">
                     <div className="flex flex-wrap gap-1 items-center">
                         {durationSeconds != null && (
                             <span className="text-xs text-base-content/60">
-                                {Math.floor(durationSeconds / 60)} min{" "}
-                                {Math.round(durationSeconds % 60)} sec
+                                {formatDurationMinSec(durationSeconds)}
                             </span>
                         )}
                         {wordCount != null && (

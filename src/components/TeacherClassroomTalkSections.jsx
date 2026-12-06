@@ -1,9 +1,10 @@
 import { FileText } from "lucide-react";
 import TalkMetricsDeck from "./TalkMetricsDeck.jsx";
 import TranscriptList from "./TranscriptList.jsx";
+import { hasTranscriptContent } from "../utils/timedSegments.js";
 
 function transcriptsWithText(recordings) {
-    return (recordings || []).filter((row) => String(row?.transcript || "").trim());
+    return (recordings || []).filter(hasTranscriptContent);
 }
 
 /**

@@ -108,7 +108,7 @@ export default function LiveAudioCapture({
                             . Do you want to keep going?
                         </p>
                         <p className="text-xs text-base-content/60 mb-4">
-                            Very long recordings may exceed the 25 MB upload limit and fail to
+                            Very long recordings may exceed the 100 MB upload limit and fail to
                             upload. Recording stops automatically at 60 minutes.
                         </p>
                         <div className="flex flex-col sm:flex-row gap-2 justify-end">
@@ -136,7 +136,7 @@ export default function LiveAudioCapture({
             <div className="form-control w-full mb-3">
                 <label className="label py-1">
                     <span className="label-text font-semibold">…or upload an audio file</span>
-                    <span className="label-text-alt">Max 25 MB</span>
+                    <span className="label-text-alt">Max 100 MB</span>
                 </label>
                 <input
                     type="file"

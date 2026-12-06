@@ -31,7 +31,7 @@ describe("useAudioRecorder helpers", () => {
         assert.ok(file.size > 0);
     });
 
-    test("upload cap is 25MB", () => {
-        assert.equal(MAX_FILE_BYTES, 25 * 1024 * 1024);
+    test("upload cap is 100MB", () => {
+        assert.equal(MAX_FILE_BYTES, 100 * 1024 * 1024);
     });
 });

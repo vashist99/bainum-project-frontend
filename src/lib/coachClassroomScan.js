@@ -16,7 +16,8 @@ export function scanStats(rows, start, end) {
     return {
         status: "ready",
         recordings: filtered.length,
-        whyHow: round1(weightedPerMinute(filtered, (row) => row?.languageFeatures?.whQuestionCount)),
+        whyHow: round1(weightedPerMinute(filtered, (row) => row?.languageFeatures?.whyHowQuestionCount)),
+        whatWhenWhere: round1(weightedPerMinute(filtered, (row) => row?.languageFeatures?.whatWhenWhereQuestionCount)),
         differentWords: round1(weightedPerMinute(filtered, (row) => row?.languageFeatures?.uniqueWordCount)),
         top: topActivityBucket(filtered, "school"),
     };

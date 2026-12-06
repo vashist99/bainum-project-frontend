@@ -187,6 +187,7 @@ const CoachDashboardPage = () => {
                                                         <ul className="text-sm space-y-1">
                                                             <li>{stats.recordings} recording{stats.recordings === 1 ? "" : "s"}</li>
                                                             <li>Why/how questions per minute {showNumber(stats.whyHow)}</li>
+                                                            <li>What/when/where questions per minute {showNumber(stats.whatWhenWhere)}</li>
                                                             <li>Different words per minute {showNumber(stats.differentWords)}</li>
                                                             <li>Most recorded activity {stats.top || "—"}</li>
                                                         </ul>

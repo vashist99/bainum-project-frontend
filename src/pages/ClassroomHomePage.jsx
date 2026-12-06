@@ -613,6 +613,7 @@ const ClassroomHomePage = () => {
                           categoryWordCount={rec.categoryWordCount}
                           languageFeatures={rec.languageFeatures}
                           transcript={rec.transcript || ""}
+                          timedSegments={rec.timedSegments}
                           ragSegments={rec.ragSegments}
                           onDelete={onDelete}
                           observationComments={rec.observationComments}

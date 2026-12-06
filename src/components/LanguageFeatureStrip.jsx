@@ -4,6 +4,10 @@ function countLabel(count, singular, plural) {
     return `${count} ${count === 1 ? singular : plural}`;
 }
 
+function questionLabel(count, singular, plural) {
+    return count == null ? `— ${plural}` : countLabel(count, singular, plural);
+}
+
 function Metric({ children, helpKey }) {
     return (
         <span className="inline-flex items-center gap-0.5 max-w-full">
@@ -29,7 +33,9 @@ export default function LanguageFeatureStrip({ features, unavailableText = "Lang
                 <InfoTip helpKey="metric.sessionStrip" />
                 <Metric helpKey="metric.differentWords">{countLabel(features.uniqueWordCount ?? 0, "different word", "different words")}</Metric>
                 <span aria-hidden="true" className="text-base-content/40">·</span>
-                <Metric helpKey="metric.whyHow">{countLabel(features.whQuestionCount ?? 0, "why/how question", "why/how questions")}</Metric>
+                <Metric helpKey="metric.whyHow">{questionLabel(features.whyHowQuestionCount, "why/how question", "why/how questions")}</Metric>
+                <span aria-hidden="true" className="text-base-content/40">·</span>
+                <Metric helpKey="metric.whatWhenWhere">{questionLabel(features.whatWhenWhereQuestionCount, "what/when/where question", "what/when/where questions")}</Metric>
                 <span aria-hidden="true" className="text-base-content/40">·</span>
                 <Metric helpKey="metric.ideas">{countLabel(features.utteranceCount ?? 0, "idea", "ideas")}</Metric>
                 {wordsPerIdea != null && (

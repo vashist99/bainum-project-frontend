@@ -5,17 +5,20 @@ const React = await import("react");
 const { renderToStaticMarkup } = await import("react-dom/server");
 const CoachPerformanceOverview = (await import("../../src/components/CoachPerformanceOverview.jsx")).default;
 
+const now = new Date();
+const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
 const payload = {
     assignedTeacherCount: 2,
     assessments: [
         {
-            date: "2026-10-01",
+            date: `${currentMonth}-01`,
             wordsPerMinute: 120,
             categoryWPM: { science: 10, social: 20, literature: 30, language: 40 },
             transcript: "Lead words should not render",
         },
         {
-            date: "2026-10-02",
+            date: `${currentMonth}-02`,
             wordsPerMinute: 80,
             categoryWPM: { science: 5, social: 5, literature: 5, language: 5 },
             transcript: "Assistant words should not render",

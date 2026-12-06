@@ -17,6 +17,7 @@ import ClassroomUploadModal from "../components/ClassroomUploadModal";
 import TranscriptRecordCard from "../components/TranscriptRecordCard.jsx";
 import TeacherClassroomTalkSections from "../components/TeacherClassroomTalkSections.jsx";
 import { buildTranscriptsWorkbook } from "../utils/classroomExcel";
+import { hasTranscriptContent } from "../utils/timedSegments.js";
 
 const TeacherProfilePage = () => {
   const { user } = useAuth();
@@ -136,7 +137,7 @@ const TeacherProfilePage = () => {
     }
   };
 
-  const transcriptsWithContent = assessments.filter((a) => a.transcript?.trim());
+  const transcriptsWithContent = assessments.filter(hasTranscriptContent);
 
   const handleDownloadXlsx = async () => {
     if (!transcriptsWithContent.length) return;
@@ -148,7 +149,7 @@ const TeacherProfilePage = () => {
       );
       const teacherName = teacher?.name || user?.name || "";
       const wb = buildTranscriptsWorkbook(teacherName || "Classroom Talk", sorted, {
-        layout: "single-sheet",
+        includeActivityContext: true,
       });
       const buffer = await wb.xlsx.writeBuffer();
       const blob = new Blob([buffer], {
@@ -267,6 +268,7 @@ const TeacherProfilePage = () => {
               categoryWordCount={assessment.categoryWordCount}
               languageFeatures={assessment.languageFeatures}
               transcript={assessment.transcript}
+              timedSegments={assessment.timedSegments}
               ragSegments={assessment.ragSegments}
               onDelete={() => handleDeleteTeacherAssessment(assessment._id)}
               observationComments={assessment.observationComments}

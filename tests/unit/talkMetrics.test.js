@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import {
     activityBucket,
     alphabetVersusKnowledge,
+    categorySeriesValue,
     filterByDateRange,
     talkByActivity,
+    talkByContent,
     weightedPerMinute,
 } from "../../src/lib/talkMetrics.js";
 
@@ -30,18 +32,54 @@ describe("activity buckets", () => {
 });
 
 describe("talk metrics aggregation", () => {
-    test("empty buckets stay hidden", () => {
+    test("empty buckets stay hidden and split why/how vs what/when/where rates", () => {
         const rows = talkByActivity([
-            { activity: "Circle time", activityContext: "school", durationSeconds: 60, wordCount: 10, languageFeatures: { uniqueWordCount: 4, whQuestionCount: 1, utteranceCount: 2, meanUtteranceLength: 5 } },
+            {
+                activity: "Circle time",
+                activityContext: "school",
+                durationSeconds: 60,
+                wordCount: 10,
+                languageFeatures: {
+                    uniqueWordCount: 4,
+                    whyHowQuestionCount: 1,
+                    whatWhenWhereQuestionCount: 3,
+                    utteranceCount: 2,
+                    meanUtteranceLength: 5,
+                },
+            },
         ], "school");
         assert.deepEqual(rows.map((row) => row.bucket), ["Circle and group"]);
+        assert.equal(rows[0].whyHow, 1);
+        assert.equal(rows[0].whatWhenWhere, 3);
+    });
+
+    test("talkByContent and categorySeriesValue separate whyHow and whatWhenWhere", () => {
+        const row = {
+            durationSeconds: 120,
+            categoryWordCount: { science: 20 },
+            categoryLanguageFeatures: {
+                science: {
+                    utteranceCount: 4,
+                    uniqueWordCount: 10,
+                    whyHowQuestionCount: 2,
+                    whatWhenWhereQuestionCount: 6,
+                    meanUtteranceLength: 5,
+                },
+            },
+        };
+        assert.equal(categorySeriesValue(row, "science", "whyHow"), 1);
+        assert.equal(categorySeriesValue(row, "science", "whatWhenWhere"), 3);
+        const content = talkByContent([row]);
+        const science = content.find((c) => c.category === "science");
+        assert.equal(science.whyHow, 1);
+        assert.equal(science.whatWhenWhere, 3);
     });
 
     test("why/how rate weights a short clip against a long one", () => {
         const rate = weightedPerMinute([
-            { durationSeconds: 120, languageFeatures: { whQuestionCount: 4 } },
-            { durationSeconds: 600, languageFeatures: { whQuestionCount: 0 } },
-        ], (row) => row.languageFeatures.whQuestionCount);
+            { durationSeconds: 120, languageFeatures: { whyHowQuestionCount: 4 } },
+            { durationSeconds: 600, languageFeatures: { whyHowQuestionCount: 0 } },
+        ], (row) => row.languageFeatures.whyHowQuestionCount);
         assert.equal(Math.round(rate * 1000) / 1000, Math.round((4 / 12) * 1000) / 1000);
     });
 
